@@ -8,7 +8,9 @@ Audit date: 2026-12-03
 - Validate location, vehicle and weather values against supported values.
 - Validate `hour` as an integer from 0 through 23.
 - Validate `demand` as a finite numeric value from 0 through 1, matching the frontend's normalized demand input.
-- Added Flask test-client coverage for malformed bodies, missing fields, invalid hours, invalid demand and unsupported weather.
+- Added Flask test-client coverage for malformed bodies, non-object JSON, missing fields, empty and unknown inputs, invalid hours/demand, and model-output edge cases.
+- Treat non-finite model predictions as unavailable rather than emitting non-standard JSON values.
+- Calculate model disagreement when the model predicts exactly zero; zero is a valid numeric prediction.
 
 ## Remaining seller-readiness work
 - Pin dependency versions and test the committed model artifacts against the selected scikit-learn version.
