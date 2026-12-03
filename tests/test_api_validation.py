@@ -1,5 +1,6 @@
 """Request validation tests for the Flask fare API."""
-import api\nfrom api import app, LOCS, VEHICLES
+import api
+from api import app, LOCS, VEHICLES
 
 client = app.test_client()
 
