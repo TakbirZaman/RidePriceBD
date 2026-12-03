@@ -139,20 +139,36 @@ def locations():
 
 @app.route("/predict", methods=["POST"])
 def predict():
-    d        = request.json
-    from_loc = d["from_loc"]
-    to_loc   = d["to_loc"]
-    vehicle  = d["vehicle"]
-    weather  = d["weather"]
-    hour     = int(d["hour"])
-    demand   = float(d["demand"])
-    dow      = datetime.now().weekday()
+    d = request.get_json(silent=True)
+    if not isinstance(d, dict):
+        return jsonify({"error": "Request body must be a JSON object."}), 400
 
+    required = ("from_loc", "to_loc", "vehicle", "weather", "hour", "demand")
+    missing = [key for key in required if key not in d]
+    if missing:
+        return jsonify({"error": "Missing required fields.", "fields": missing}), 400
+
+    from_loc, to_loc = d["from_loc"], d["to_loc"]
+    vehicle, weather = d["vehicle"], d["weather"]
+    if not all(isinstance(value, str) and value for value in (from_loc, to_loc, vehicle, weather)):
+        return jsonify({"error": "Location, vehicle and weather fields must be non-empty strings."}), 400
+
+    hour = d["hour"]
+    if isinstance(hour, bool) or not isinstance(hour, int) or not 0 <= hour <= 23:
+        return jsonify({"error": "hour must be an integer from 0 to 23."}), 400
+
+    demand = d["demand"]
+    if isinstance(demand, bool) or not isinstance(demand, (int, float)) or not math.isfinite(demand) or not 0 <= demand <= 1:
+        return jsonify({"error": "demand must be a finite number from 0 to 1."}), 400
+
+    if weather not in WEATHER_M:
+        return jsonify({"error": "unknown weather", "allowed": sorted(WEATHER_M)}), 400
     if from_loc not in LOCS or to_loc not in LOCS:
         return jsonify({"error": "unknown location", "hint": "GET /locations for the supported list"}), 400
     if vehicle not in VEHICLES:
         return jsonify({"error": "unknown vehicle", "hint": "GET /locations for the supported list"}), 400
 
+    dow = datetime.now().weekday()
     dist = calc_distance(from_loc, to_loc)
 
     # Primary price: deterministic audited formula (breakdown sums exactly).
