@@ -9,6 +9,8 @@ Audit date: 2026-12-03
 - Validate `hour` as an integer from 0 through 23.
 - Validate `demand` as a finite numeric value from 0 through 1, matching the frontend's normalized demand input.
 - Added Flask test-client coverage for malformed bodies, non-object JSON, missing fields, empty and unknown inputs, invalid hours/demand, and model-output edge cases.
+- Corrected a malformed import in the test module that prevented Python from parsing the test file.
+- Added a GitHub Actions workflow to install the project dependencies and run `python -m pytest -q` on pushes to this branch and pull requests targeting `main`.
 - Treat non-finite model predictions as unavailable rather than emitting non-standard JSON values.
 - Calculate model disagreement when the model predicts exactly zero; zero is a valid numeric prediction.
 
@@ -20,4 +22,4 @@ Audit date: 2026-12-03
 - Add broader fare formula invariants and route edge-case tests.
 
 ## Verification boundary
-Changes are committed on `commercial/api-hardening`. Tests have been added but were not executed in this environment. The live Netlify/Render deployment was not changed.
+Changed files were fetched back from GitHub for content verification. No GitHub Actions run was visible when checked, so the test suite remains unexecuted. The live Netlify/Render deployment was not changed.
