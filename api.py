@@ -176,8 +176,9 @@ def predict():
     price, bd = compute_fare(dist, vehicle, weather, hour, demand, dow)
 
     try:
-        model_price = round(float(model.predict(
-            featurize_row(vehicle, weather, hour, dow, demand, dist))[0]), 0)
+        predicted_price = float(model.predict(
+            featurize_row(vehicle, weather, hour, dow, demand, dist))[0])
+        model_price = round(predicted_price, 0) if math.isfinite(predicted_price) else None
     except Exception:
         model_price = None
 
@@ -208,7 +209,7 @@ def predict():
         "surge_color": surge[1],
         "model_price": model_price,
         "model_diff_pct": (round(abs(model_price - price) / price * 100, 1)
-                           if model_price else None),
+                           if model_price is not None and price > 0 else None),
         "factors": {
             "dist_part":  bd["dist_part"],
             "time_part":  bd["time_part"],
